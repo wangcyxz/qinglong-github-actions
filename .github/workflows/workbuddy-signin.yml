@@ -1,0 +1,42 @@
+name: WorkBuddy 签到+成长中心
+
+on:
+  schedule:
+    # 青龙原计划：每月 5 日起每 4 天 09:12（北京时间）
+    # 09:12 CST = 01:12 UTC，日无需减一天
+    - cron: '12 1 5,9,13,17,21,25,29 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout migration repository
+        uses: actions/checkout@v4
+
+      - name: Checkout workbuddy-auto-signin
+        uses: actions/checkout@v4
+        with:
+          repository: 88lin/workbuddy-auto-signin
+          ref: e710ce1480192dc916834ee58a5ae9dd4923b89c
+          path: upstream
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run WorkBuddy signin and growth
+        env:
+          WB_REWARD_ACCESS_TOKEN: ${{ secrets.WB_REWARD_ACCESS_TOKEN }}
+          WB_REWARD_UID: ${{ secrets.WB_REWARD_UID }}
+          PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+          WORKBUDDY_BUDGET_SECONDS: '300'
+        run: |
+          cp scripts/wb_auto/run.py upstream/run.py
+          cp scripts/wb_auto/run.sh upstream/run.sh
+          bash upstream/run.sh auto

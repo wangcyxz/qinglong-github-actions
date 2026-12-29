@@ -1,0 +1,37 @@
+name: 夸克自动签到
+
+on:
+  schedule:
+    # 22:33 UTC = 北京时间次日 06:33
+    - cron: '33 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Auto_Check_In
+        uses: actions/checkout@v4
+        with:
+          repository: BNDou/Auto_Check_In
+          ref: 3355d65c62a1d09643092de61d0e6d5175b2323f
+          path: quark
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install --no-cache-dir requests
+
+      - name: Run Quark checkin
+        working-directory: quark
+        env:
+          COOKIE_QUARK: ${{ secrets.COOKIE_QUARK }}
+          PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+        run: python checkIn_Quark.py

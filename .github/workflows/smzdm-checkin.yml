@@ -1,0 +1,41 @@
+name: SMZDM 签到
+
+on:
+  schedule:
+    # GitHub Actions 使用 UTC；21:10 UTC = 北京时间次日 05:10
+    - cron: '10 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout smzdm_script
+        uses: actions/checkout@v4
+        with:
+          repository: hex-ci/smzdm_script
+          ref: 7132c0c13788b72506a89898c32ab62aa8b3b95a
+          path: smzdm
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: smzdm
+        run: npm install --no-package-lock --no-audit --no-fund got@11 tough-cookie
+
+      - name: Run checkin
+        working-directory: smzdm
+        env:
+          SMZDM_COOKIE: ${{ secrets.SMZDM_COOKIE }}
+          SMZDM_SK: ${{ secrets.SMZDM_SK }}
+          SMZDM_USER_AGENT_APP: ${{ secrets.SMZDM_USER_AGENT_APP }}
+          SMZDM_USER_AGENT_WEB: ${{ secrets.SMZDM_USER_AGENT_WEB }}
+          PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+        run: node smzdm_checkin.js

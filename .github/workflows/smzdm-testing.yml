@@ -1,0 +1,42 @@
+name: SMZDM 全民众测能量值任务
+
+on:
+  schedule:
+    # 21:33 UTC = 北京时间次日 05:33
+    - cron: '33 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout smzdm_script
+        uses: actions/checkout@v4
+        with:
+          repository: hex-ci/smzdm_script
+          ref: 7132c0c13788b72506a89898c32ab62aa8b3b95a
+          path: smzdm
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: smzdm
+        run: npm install --no-package-lock --no-audit --no-fund got@11 tough-cookie
+
+      - name: Run testing tasks
+        working-directory: smzdm
+        env:
+          SMZDM_COOKIE: ${{ secrets.SMZDM_COOKIE }}
+          SMZDM_SK: ${{ secrets.SMZDM_SK }}
+          SMZDM_USER_AGENT_APP: ${{ secrets.SMZDM_USER_AGENT_APP }}
+          SMZDM_USER_AGENT_WEB: ${{ secrets.SMZDM_USER_AGENT_WEB }}
+          SMZDM_TASK_TESTING: ${{ secrets.SMZDM_TASK_TESTING }}
+          PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+        run: node smzdm_testing.js

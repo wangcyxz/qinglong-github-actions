@@ -1,0 +1,126 @@
+name: weread-bot 微信读书自动阅读
+
+on:
+  schedule:
+    # 21:38 UTC = 北京时间次日 05:38，与青龙原任务一致
+    - cron: '38 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout weread-bot
+        uses: actions/checkout@v4
+        with:
+          repository: funnyzak/weread-bot
+          ref: 0cc9b5c309d1ede76b60f7fd453f6eb403b6307b
+          path: weread
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: weread
+        run: python -m pip install --no-cache-dir -r requirements.txt
+
+      - name: Create config from QingLong preset
+        working-directory: weread
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+        run: |
+          cat > config.yaml <<'EOF'
+          app:
+            name: WeReadBot
+            startup_mode: immediate
+            startup_delay: 60-300
+            max_concurrent_users: 1
+          curl_config:
+            file_path: curl_command.txt
+          reading:
+            mode: smart_random
+            target_duration: 45-90
+            reading_interval: 30-48
+            use_curl_data_first: true
+            fallback_to_config: true
+            smart_random:
+              book_continuity: 0.8
+              chapter_continuity: 0.7
+              book_switch_cooldown: 300
+            books: []
+          human_simulation:
+            enabled: true
+            reading_speed_variation: true
+            break_probability: 0.1
+            break_duration: 5-20
+            rotate_user_agent: false
+          network:
+            timeout: 30
+            retry_times: 3
+            retry_delay: 5-15
+            rate_limit: 10
+          notification:
+            enabled: true
+            include_statistics: true
+            only_on_failure: false
+            triggers:
+              session_success: true
+              multi_user_summary: true
+              session_failure: true
+              runtime_error: true
+              general: true
+            channels:
+              - name: pushplus
+                enabled: true
+                config:
+                  token: __PUSHPLUS_TOKEN__
+          hack:
+            cookie_refresh_ql: false
+          logging:
+            level: INFO
+            format: detailed
+            file: logs/weread.log
+            max_size: 10MB
+            backup_count: 5
+            console: true
+          history:
+            enabled: true
+            file: logs/run-history.json
+            max_entries: 50
+            persist_runtime_error: true
+          EOF
+          python - <<'PY'
+          import os
+          path = "config.yaml"
+          with open(path, encoding="utf-8") as f:
+              text = f.read()
+          text = text.replace("__PUSHPLUS_TOKEN__", os.environ["PUSHPLUS_TOKEN"])
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          PY
+          mkdir -p logs
+
+      - name: Run WeRead Bot
+        working-directory: weread
+        env:
+          WEREAD_CURL_STRING: ${{ secrets.WEREAD_CURL_STRING }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+          HACK_COOKIE_REFRESH_QL: 'false'
+        run: python weread-bot.py --config config.yaml
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weread-logs-${{ github.run_id }}
+          path: |
+            weread/logs/weread.log
+            weread/logs/run-history.json
+          if-no-files-found: ignore
+          retention-days: 14

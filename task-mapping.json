@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-12-29T12:39:49+08:00",
+  "source": "青龙面板 100.66.1.5:5700",
+  "timezone_note": "GitHub Actions cron 使用 UTC；北京时间减 8 小时。",
+  "active_tasks": [
+    {
+      "qinglong_id": 115,
+      "name": "smzdm 签到",
+      "qinglong_schedule": "10 5 * * *",
+      "command": "task hex-ci_smzdm_script_main/smzdm_checkin.js",
+      "github_repo": "hex-ci/smzdm_script",
+      "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
+      "entrypoint": "smzdm_checkin.js",
+      "workflow": ".github/workflows/smzdm-checkin.yml",
+      "actions_cron_utc": "10 21 * * *",
+      "required_secrets": ["SMZDM_COOKIE"]
+    },
+    {
+      "qinglong_id": 116,
+      "name": "smzdm 全民众测能量值任务",
+      "qinglong_schedule": "33 5 * * *",
+      "command": "task hex-ci_smzdm_script_main/smzdm_testing.js",
+      "github_repo": "hex-ci/smzdm_script",
+      "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
+      "entrypoint": "smzdm_testing.js",
+      "workflow": ".github/workflows/smzdm-testing.yml",
+      "actions_cron_utc": "33 21 * * *",
+      "required_secrets": ["SMZDM_COOKIE", "SMZDM_TASK_TESTING"]
+    },
+    {
+      "qinglong_id": 117,
+      "name": "smzdm 每日任务",
+      "qinglong_schedule": "5 5 * * *",
+      "command": "task hex-ci_smzdm_script_main/smzdm_task.js",
+      "github_repo": "hex-ci/smzdm_script",
+      "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
+      "entrypoint": "smzdm_task.js",
+      "workflow": ".github/workflows/smzdm-task.yml",
+      "actions_cron_utc": "5 21 * * *",
+      "required_secrets": ["SMZDM_COOKIE"]
+    },
+    {
+      "qinglong_id": 810,
+      "name": "夸克自动签到",
+      "qinglong_schedule": "33 6 * * *",
+      "command": "task BNDou_Auto_Check_In_main/checkIn_Quark.py",
+      "github_repo": "BNDou/Auto_Check_In",
+      "github_ref": "3355d65c62a1d09643092de61d0e6d5175b2323f",
+      "entrypoint": "checkIn_Quark.py",
+      "workflow": ".github/workflows/quark-checkin.yml",
+      "actions_cron_utc": "33 22 * * *",
+      "required_secrets": ["COOKIE_QUARK"]
+    },
+    {
+      "qinglong_id": 884,
+      "name": "weread-bot",
+      "qinglong_schedule": "38 5 * * *",
+      "command": "task funnyzak_weread-bot_weread-bot/weread-bot.py",
+      "github_repo": "funnyzak/weread-bot",
+      "github_ref": "0cc9b5c309d1ede76b60f7fd453f6eb403b6307b",
+      "entrypoint": "weread-bot.py",
+      "workflow": ".github/workflows/weread-bot.yml",
+      "actions_cron_utc": "38 21 * * *",
+      "required_secrets": ["WEREAD_CURL_STRING", "PUSH_PLUS_TOKEN"],
+      "note": "默认在统一仓库运行并复刻青龙当前 config.yaml；也可按官方说明 Fork 并应用 weread-bot-auto-reading.patch"
+    },
+    {
+      "qinglong_id": 1111,
+      "name": "WorkBuddy 签到+成长中心",
+      "qinglong_schedule": "0 12 5/4 * * ?",
+      "command": "task wb_auto/run.sh -- auto",
+      "github_repo": "88lin/workbuddy-auto-signin",
+      "github_ref": "e710ce1480192dc916834ee58a5ae9dd4923b89c",
+      "entrypoint": "run.py auto（本地包装器）+ signin.py auto（上游）",
+      "workflow": ".github/workflows/workbuddy-signin.yml",
+      "actions_cron_utc": "12 1 5,9,13,17,21,25,29 * *",
+      "required_secrets": ["WB_REWARD_ACCESS_TOKEN", "WB_REWARD_UID"]
+    }
+  ],
+  "skipped_disabled_tasks": [
+    {
+      "qinglong_id": 118,
+      "name": "smzdm 抽奖",
+      "reason": "青龙中已停用，用户明确要求不搬运"
+    },
+    {
+      "qinglong_id": 751,
+      "name": "中国移动云盘",
+      "reason": "青龙中已停用，用户明确要求不搬运"
+    }
+  ],
+  "skipped_disabled_subscriptions": [
+    "6dylan6/jdpro",
+    "Cp0204/quark-auto-save",
+    "shufflewzc/faker3"
+  ]
+}
