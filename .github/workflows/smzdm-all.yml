@@ -28,7 +28,19 @@ jobs:
 
       - name: Install dependencies
         working-directory: smzdm
-        run: npm install --no-package-lock --no-audit --no-fund got@11 tough-cookie
+        run: npm install --no-package-lock --no-audit --no-fund got@11 tough-cookie crypto-js
+
+      # 上游 env.js 检测到环境变量含 GITHUB 时会 process.exit(0)，
+      # GitHub Actions 自带大量 GITHUB_* 变量会导致三个脚本静默退出（假成功），此处移除该守卫。
+      - name: Remove upstream GitHub-env guard
+        working-directory: smzdm
+        run: |
+          sed -i '/indexOf("GITHUB")/d' env.js
+          if grep -q 'indexOf("GITHUB")' env.js; then
+            echo "failed to remove GitHub-env guard" >&2
+            exit 1
+          fi
+          echo "GitHub-env guard removed from env.js"
 
       - name: Run smzdm tasks sequentially
         working-directory: smzdm
