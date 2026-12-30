@@ -5,16 +5,16 @@
   "active_tasks": [
     {
       "qinglong_ids": [117, 115, 116],
-      "name": "SMZDM 合并任务（每日任务 → 签到 → 全民众测能量值）",
+      "name": "SMZDM 合并任务（签到 → 每日任务 → 全民众测能量值）",
       "qinglong_schedules": ["5 5 * * *", "10 5 * * *", "33 5 * * *"],
       "commands": [
-        "task hex-ci_smzdm_script_main/smzdm_task.js",
         "task hex-ci_smzdm_script_main/smzdm_checkin.js",
+        "task hex-ci_smzdm_script_main/smzdm_task.js",
         "task hex-ci_smzdm_script_main/smzdm_testing.js"
       ],
       "github_repo": "hex-ci/smzdm_script",
       "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
-      "entrypoints": ["smzdm_task.js", "smzdm_checkin.js", "smzdm_testing.js"],
+      "entrypoints": ["smzdm_checkin.js", "smzdm_task.js", "smzdm_testing.js"],
       "workflow": ".github/workflows/smzdm-all.yml",
       "actions_cron_utc": "5 21 * * *",
       "sequence_delay": "任务之间随机 0-10 秒（$((RANDOM % 11))）",
