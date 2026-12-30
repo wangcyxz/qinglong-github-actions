@@ -5,6 +5,11 @@ on:
     # 21:38 UTC = 北京时间次日 05:38，与青龙原任务一致
     - cron: '38 21 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run_only:
+        description: '仅验证配置（不阅读、不推送）'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +39,11 @@ jobs:
         working-directory: weread
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
+          WEREAD_CURL_STRING: ${{ secrets.WEREAD_CURL_STRING }}
         run: |
+          # 与青龙一致：curl 内容写入 curl_command.txt，不通过 WEREAD_CURL_STRING 环境变量注入，
+          # 避免上游把单账号也按“多用户模式”加载并额外推送多用户总结。
+          printf '%s' "$WEREAD_CURL_STRING" > curl_command.txt
           cat > config.yaml <<'EOF'
           app:
             name: WeReadBot
@@ -71,7 +80,7 @@ jobs:
             only_on_failure: false
             triggers:
               session_success: true
-              multi_user_summary: true
+              multi_user_summary: false
               session_failure: true
               runtime_error: true
               general: true
@@ -106,10 +115,14 @@ jobs:
           PY
           mkdir -p logs
 
+      - name: Validate config (single-user mode)
+        working-directory: weread
+        run: python weread-bot.py --config config.yaml --dry-run
+
       - name: Run WeRead Bot
+        if: ${{ inputs.dry_run_only != true }}
         working-directory: weread
         env:
-          WEREAD_CURL_STRING: ${{ secrets.WEREAD_CURL_STRING }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
           HACK_COOKIE_REFRESH_QL: 'false'
         run: python weread-bot.py --config config.yaml
