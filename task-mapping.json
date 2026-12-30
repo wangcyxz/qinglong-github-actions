@@ -4,40 +4,21 @@
   "timezone_note": "GitHub Actions cron 使用 UTC；北京时间减 8 小时。",
   "active_tasks": [
     {
-      "qinglong_id": 115,
-      "name": "smzdm 签到",
-      "qinglong_schedule": "10 5 * * *",
-      "command": "task hex-ci_smzdm_script_main/smzdm_checkin.js",
+      "qinglong_ids": [117, 115, 116],
+      "name": "SMZDM 合并任务（每日任务 → 签到 → 全民众测能量值）",
+      "qinglong_schedules": ["5 5 * * *", "10 5 * * *", "33 5 * * *"],
+      "commands": [
+        "task hex-ci_smzdm_script_main/smzdm_task.js",
+        "task hex-ci_smzdm_script_main/smzdm_checkin.js",
+        "task hex-ci_smzdm_script_main/smzdm_testing.js"
+      ],
       "github_repo": "hex-ci/smzdm_script",
       "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
-      "entrypoint": "smzdm_checkin.js",
-      "workflow": ".github/workflows/smzdm-checkin.yml",
-      "actions_cron_utc": "10 21 * * *",
-      "required_secrets": ["SMZDM_COOKIE"]
-    },
-    {
-      "qinglong_id": 116,
-      "name": "smzdm 全民众测能量值任务",
-      "qinglong_schedule": "33 5 * * *",
-      "command": "task hex-ci_smzdm_script_main/smzdm_testing.js",
-      "github_repo": "hex-ci/smzdm_script",
-      "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
-      "entrypoint": "smzdm_testing.js",
-      "workflow": ".github/workflows/smzdm-testing.yml",
-      "actions_cron_utc": "33 21 * * *",
-      "required_secrets": ["SMZDM_COOKIE", "SMZDM_TASK_TESTING"]
-    },
-    {
-      "qinglong_id": 117,
-      "name": "smzdm 每日任务",
-      "qinglong_schedule": "5 5 * * *",
-      "command": "task hex-ci_smzdm_script_main/smzdm_task.js",
-      "github_repo": "hex-ci/smzdm_script",
-      "github_ref": "7132c0c13788b72506a89898c32ab62aa8b3b95a",
-      "entrypoint": "smzdm_task.js",
-      "workflow": ".github/workflows/smzdm-task.yml",
+      "entrypoints": ["smzdm_task.js", "smzdm_checkin.js", "smzdm_testing.js"],
+      "workflow": ".github/workflows/smzdm-all.yml",
       "actions_cron_utc": "5 21 * * *",
-      "required_secrets": ["SMZDM_COOKIE"]
+      "sequence_delay": "任务之间随机 0-10 秒（$((RANDOM % 11))）",
+      "required_secrets": ["SMZDM_COOKIE", "SMZDM_TASK_TESTING"]
     },
     {
       "qinglong_id": 810,

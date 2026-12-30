@@ -1,8 +1,8 @@
-name: SMZDM 每日任务
+name: SMZDM 合并任务
 
 on:
   schedule:
-    # 21:05 UTC = 北京时间次日 05:05
+    # 21:05 UTC = 北京时间次日 05:05（合并原 05:05 / 05:10 / 05:33 三条任务）
     - cron: '5 21 * * *'
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout smzdm_script
         uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
         working-directory: smzdm
         run: npm install --no-package-lock --no-audit --no-fund got@11 tough-cookie
 
-      - name: Run daily tasks
+      - name: Run smzdm tasks sequentially
         working-directory: smzdm
         env:
           SMZDM_COOKIE: ${{ secrets.SMZDM_COOKIE }}
@@ -40,5 +40,20 @@ jobs:
           SMZDM_COMMENT: ${{ secrets.SMZDM_COMMENT }}
           SMZDM_CROWD_SILVER_5: ${{ secrets.SMZDM_CROWD_SILVER_5 }}
           SMZDM_CROWD_KEYWORD: ${{ secrets.SMZDM_CROWD_KEYWORD }}
+          SMZDM_TASK_TESTING: ${{ secrets.SMZDM_TASK_TESTING }}
           PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
-        run: node smzdm_task.js
+        run: |
+          status=0
+          echo "=== 1/3 smzdm_task.js (每日任务) ==="
+          node smzdm_task.js || status=1
+          d=$((RANDOM % 11))
+          echo "=== 随机间隔 ${d}s ==="
+          sleep "$d"
+          echo "=== 2/3 smzdm_checkin.js (签到) ==="
+          node smzdm_checkin.js || status=1
+          d=$((RANDOM % 11))
+          echo "=== 随机间隔 ${d}s ==="
+          sleep "$d"
+          echo "=== 3/3 smzdm_testing.js (全民众测能量值) ==="
+          node smzdm_testing.js || status=1
+          exit "$status"

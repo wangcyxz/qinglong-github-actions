@@ -1,12 +1,10 @@
 # 青龙面板任务迁移至 GitHub Actions
 
-本仓库承载从青龙面板迁移的 **6 条启用定时任务**，停用任务未搬运。
+本仓库承载从青龙面板迁移的 **4 条启用工作流**（覆盖 6 条青龙任务，其中 smzdm 3 条已合并），停用任务未搬运。
 
 | 工作流 | 原青龙任务 | 上游仓库 | 北京时间 | UTC cron |
 |---|---|---|---|---|
-| `smzdm-checkin.yml` | 115 什么值得买签到 | `hex-ci/smzdm_script` | 05:10 | `10 21 * * *` |
-| `smzdm-testing.yml` | 116 全民众测能量值 | `hex-ci/smzdm_script` | 05:33 | `33 21 * * *` |
-| `smzdm-task.yml` | 117 每日任务 | `hex-ci/smzdm_script` | 05:05 | `5 21 * * *` |
+| `smzdm-all.yml` | 117 每日任务 → 115 签到 → 116 全民众测能量值（顺序执行，间隔随机 0–10 秒） | `hex-ci/smzdm_script` | 05:05 | `5 21 * * *` |
 | `quark-checkin.yml` | 810 夸克自动签到 | `BNDou/Auto_Check_In` | 06:33 | `33 22 * * *` |
 | `weread-bot.yml` | 884 微信读书 | `funnyzak/weread-bot` | 05:38 | `38 21 * * *` |
 | `workbuddy-signin.yml` | 1111 WorkBuddy 签到+成长中心 | `88lin/workbuddy-auto-signin` + `scripts/wb_auto` | 09:12（每 4 天） | `12 1 5,9,13,17,21,25,29 * *` |
