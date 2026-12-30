@@ -20,4 +20,5 @@
 
 - GitHub Actions 定时调度可能延迟数分钟。
 - 云端出口 IP 与青龙服务器不同，国内签到接口可能存在风控差异。
+- `smzdm-all.yml` 会在 checkout 后移除上游 `env.js` 中检测 `GITHUB` 环境变量即 `process.exit(0)` 的守卫；否则 GitHub Actions 注入的 `GITHUB_*` 变量会让三条脚本静默秒退、工作流显示假成功。
 - 云端验证成功前，青龙原任务保持运行；确认无误后再停用青龙对应任务以避免双跑。
