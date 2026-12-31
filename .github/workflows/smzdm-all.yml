@@ -1,9 +1,8 @@
 name: SMZDM 合并任务
 
 on:
-  schedule:
-    # 21:05 UTC = 北京时间次日 05:05（合并原 05:05 / 05:10 / 05:33 三条任务）
-    - cron: '5 21 * * *'
+  # 定时由 Cloudflare Worker `ql-cron-dispatcher` 单源触发（北京 05:05 / UTC 21:05），
+  # 避免 GitHub 原生 schedule 漏触发或延迟数小时补发导致重复运行。
   workflow_dispatch:
 
 permissions:

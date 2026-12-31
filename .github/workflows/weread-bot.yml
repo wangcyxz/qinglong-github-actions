@@ -1,9 +1,7 @@
 name: weread-bot 微信读书自动阅读
 
 on:
-  schedule:
-    # 21:38 UTC = 北京时间次日 05:38，与青龙原任务一致
-    - cron: '38 21 * * *'
+  # 定时由 Cloudflare Worker `ql-cron-dispatcher` 单源触发（北京 05:38 / UTC 21:38）
   workflow_dispatch:
     inputs:
       dry_run_only:

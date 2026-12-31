@@ -18,7 +18,7 @@
 
 ## 注意
 
-- GitHub Actions 定时调度可能延迟数分钟。
+- 定时调度由 Cloudflare Worker `ql-cron-dispatcher` 单源按 UTC 时:分触发 `workflow_dispatch`；4 条工作流已移除 GitHub 原生 `schedule`，以避免原生调度不触发或延迟数小时补发造成双跑。
 - 云端出口 IP 与青龙服务器不同，国内签到接口可能存在风控差异。
 - `smzdm-all.yml` 会在 checkout 后移除上游 `env.js` 中检测 `GITHUB` 环境变量即 `process.exit(0)` 的守卫；否则 GitHub Actions 注入的 `GITHUB_*` 变量会让三条脚本静默秒退、工作流显示假成功。
 - `weread-bot.yml` 将 `WEREAD_CURL_STRING` 写入 `curl_command.txt` 而非以环境变量注入，并设 `notification.triggers.multi_user_summary: false`，使单账号与青龙一致走单用户模式，只保留一条 PushPlus 会话统计推送；`workflow_dispatch` 支持 `dry_run_only` 仅验证配置。

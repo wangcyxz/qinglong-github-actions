@@ -1,9 +1,7 @@
 name: 夸克自动签到
 
 on:
-  schedule:
-    # 22:33 UTC = 北京时间次日 06:33
-    - cron: '33 22 * * *'
+  # 定时由 Cloudflare Worker `ql-cron-dispatcher` 单源触发（北京 06:33 / UTC 22:33）
   workflow_dispatch:
 
 permissions:

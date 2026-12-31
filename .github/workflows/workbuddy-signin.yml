@@ -1,10 +1,7 @@
 name: WorkBuddy 签到+成长中心
 
 on:
-  schedule:
-    # 青龙原计划：每月 5 日起每 4 天 09:12（北京时间）
-    # 09:12 CST = 01:12 UTC，日无需减一天
-    - cron: '12 1 5,9,13,17,21,25,29 * *'
+  # 定时由 Cloudflare Worker `ql-cron-dispatcher` 单源触发（每月 5 日起每 4 天 09:12 北京时间 / UTC 01:12）
   workflow_dispatch:
 
 permissions:
